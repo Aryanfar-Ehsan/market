@@ -1,82 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient"; // مسیر lib/supabaseClient
-
-type Product = {
-  id: string;
-  name: string;
-  description?: string;
-  price?: number;
-  img?: string;
-  created_at?: string;
-  updated_at?: string;
-};
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import { Navigation, Pagination, Autoplay } from "swiper/modules";
 
 export default function HomePage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchProducts() {
-      setLoading(true);
-      const { data, error } = await supabase.from("detail").select("*");
-      if (error) {
-        console.error("Error fetching products:", error.message);
-        setErrorMsg(error.message);
-      } else {
-        setProducts(data as Product[]);
-        setErrorMsg(null);
-      }
-      setLoading(false);
-    }
-    fetchProducts();
-  }, []);
-
-  if (loading) return <p className="p-6">Loading...</p>;
-  if (errorMsg) return <p className="p-6 text-red-500">Error: {errorMsg}</p>;
+  const products = [
+    {
+      id: 1,
+      name: "World of Warcraft Gold",
+      description: "Boost your game with instant gold delivery.",
+      price: "$29.99",
+      img: "https://uploadkon.ir/uploads/139e14_25420.jpg",
+    },
+    {
+      id: 2,
+      name: "Diablo IV Boost",
+      description: "Get powerful gear and boosts instantly.",
+      price: "$49.99",
+      img: "https://uploadkon.ir/uploads/b27014_2516137707798-c7ed8111c2-c.jpg",
+    },
+    {
+      id: 3,
+      name: "Overwatch Skins",
+      description: "Exclusive skins for your heroes.",
+      price: "$19.99",
+      img: "https://uploadkon.ir/uploads/e3bf14_25wow-mop-honor-points-farm.jpg",
+    },
+    {
+      id: 4,
+      name: "Hearthstone Packs",
+      description: "Open legendary packs and cards.",
+      price: "$9.99",
+      img: "https://uploadkon.ir/uploads/7eb714_25Screenshot-2025-09-14-155527.jpg",
+    },
+  ];
 
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Products</h1>
-      {products.length === 0 && <p>No products found.</p>}
-      {products.map((p) => (
-        <div
-          key={p.id}
-          className="mb-2 p-3 border rounded flex items-center justify-between"
-        >
-          <div>
-            <span className="font-semibold">{p.name}</span>
-            {p.price !== undefined && (
-              <p className="text-sm text-gray-700">${p.price}</p>
-            )}
-            {p.description && <p className="text-sm text-gray-500">{p.description}</p>}
-          </div>
-          {p.img ? (
-            <img
-              src={p.img}
-              alt={p.name}
-              className="w-12 h-12 object-cover rounded"
-            />
-          ) : (
-            <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">
-              No Image
+    <div className="p-6">
+      <h1 className="text-3xl font-bold text-center mb-8 text-white">
+        Featured Products
+      </h1>
+
+      <Swiper
+        modules={[Navigation, Pagination, Autoplay]}
+        spaceBetween={30}
+        slidesPerView={1}
+        navigation
+        pagination={{ clickable: true }}
+        autoplay={{ delay: 3000 }}
+        loop
+        className="max-w-3xl mx-auto"
+      >
+        {products.map((p) => (
+          <SwiperSlide key={p.id}>
+            <div className="bg-[#1a1e2a] rounded-xl shadow-lg overflow-hidden">
+              <div className="w-48 h-48 mx-auto mt-4">
+                <img
+                  src={p.img}
+                  alt={p.name}
+                  className="w-full h-full object-cover rounded"
+                />
+              </div>
+              <div className="p-4 text-center">
+                <h2 className="text-xl font-semibold text-white">{p.name}</h2>
+                <p className="text-gray-400">{p.description}</p>
+                <p className="text-lg font-bold mt-2 text-white">{p.price}</p>
+                <button className="mt-3 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                  Buy Now
+                </button>
+              </div>
             </div>
-          )}
-        </div>
-      ))}
-
-      {/* ====== خط تستی ====== */}
-      <div className="mt-6 p-4 border-t">
-        <p className="text-blue-600 font-bold">
-          Test: {products.length} products loaded
-        </p>
-      </div>
-      <button className="mt-6 px-6 py-3 bg-red-600 text-white rounded-lg shadow hover:bg-blue-700 transition">
-  تست Tailwind
-</button>
-
-    </main>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
   );
 }
